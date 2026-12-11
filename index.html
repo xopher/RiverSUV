@@ -76,7 +76,7 @@
   const app=document.getElementById('app');
   const params=new URLSearchParams(location.search);
   const importCode=params.get('results');
-  const validResult=typeof importCode==='string'&&new RegExp('^v1\\.[0123_]{'+VEHICLES.length+'}.test(importCode);
+  const validResult=typeof importCode==='string'&&new RegExp('^v1\\.[0123_]{'+VEHICLES.length+'}$').test(importCode);
   let mode=validResult?'results':(!state.started?'intro':'vote');
   let photoLoaded=true;
   function persist(){
