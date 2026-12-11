@@ -47,7 +47,7 @@
   function nextUnrated(from){for(let step=1;step<=shuffled.length;step++){const pos=(from+step)%shuffled.length;if(state.votes[shuffled[pos]]===null)return pos}return -1}
   function resultText(){
     const lines=['RIVERSUV — SUV STYLING SURVEY','Session ID: '+state.sessionId,'Created: '+state.createdAt,'Updated: '+state.updatedAt,'Rated: '+count()+' / '+VEHICLES.length];
-    for(const [label,val] of [['YES',2],['NEUTRAL',1],['NO',0],['NOT RATED',null]]){
+    for(const [label,val] of [['FAVORITES',2],['THUMBS UP',1],['THUMBS DOWN',0],['NOT RATED',null]]){
       const names=VEHICLES.filter((car,i)=>state.votes[i]===val).map(car=>'  - '+car[0]);lines.push('',label+' ('+names.length+')',...names)
     }
     lines.push('','Results link:',resultLink(state.votes));
@@ -90,7 +90,7 @@
     const next=nextUnrated(state.index);if(next>=0)go(next);else setMode('done');
   }
   function intro(){
-    app.innerHTML=header()+'<section class="hero"><div class="eyebrow">For your next ride</div><h1>Which ones catch your eye?</h1><p>Browse a collection of SUVs in white. No model names, no prices, no specs. Just decide which ones you like the look of.</p><p class="mini">41 vehicles · about 5 minutes · tap 👍, 😐 or 👎</p><button class="primary" id="begin">Let’s look</button></section><p class="foot">Your answers save automatically on this device. A session-specific text-file backup is available any time.</p>';
+    app.innerHTML=header()+'<section class="hero"><div class="eyebrow">For your next ride</div><h1>Which ones catch your eye?</h1><p>Browse a collection of SUVs in white. No model names, no prices, no specs. Just decide which ones you like the look of.</p><p class="mini">41 vehicles · about 5 minutes · tap 👎, 👍 or ❤️</p><button class="primary" id="begin">Let’s look</button></section><p class="foot">Your answers save automatically on this device. A session-specific text-file backup is available any time.</p>';
     document.getElementById('begin').onclick=start;
   }
   function vote(){
@@ -102,9 +102,9 @@
       '<div class="photo"><div class="photo-label">STYLING ONLY</div><img id="carPic" src="'+escapeHTML(v[1])+'" alt="White SUV shown at an exterior angle" referrerpolicy="no-referrer" loading="eager"><div id="photoError" class="placeholder" hidden>Photo unavailable. Skip this model or retry.<br><button id="retry" class="secondary" style="margin-top:12px">Try again</button></div></div>'+
       '<div class="prompt"><strong>Would you want to drive this?</strong><span>First impression only — there are no wrong answers.</span></div>'+
       '<div class="votes">'+
-      ['No','Neutral','Yes'].map((t,i)=>'<button class="vote '+(selected===i?'active':'')+'" data-v="'+i+'" aria-label="'+t+'" aria-pressed="'+(selected===i)+'"><span class="emoji">'+['👎','😐','👍'][i]+'</span><span class="txt">'+t+'</span></button>').join('')+
+      ['Thumbs Down','Thumbs Up','Favorite'].map((t,i)=>'<button class="vote '+(selected===i?'active':'')+'" data-v="'+i+'" aria-label="'+t+'" aria-pressed="'+(selected===i)+'"><span class="emoji">'+['👎','👍','❤️'][i]+'</span><span class="txt">'+t+'</span></button>').join('')+
       '</div><div class="nav"><button id="prev" '+(state.index===0?'disabled':'')+'>← Previous</button><button id="next">'+(done===VEHICLES.length?'View results →':state.index===shuffled.length-1?'Review unrated →':'Skip for now →')+'</button></div>'+
-      '<p class="help">Tap a choice to continue automatically. You can go back to change any answer. Skipping is not the same as voting Neutral.</p>';
+      '<p class="help">Tap a choice to continue automatically. You can go back to change any answer. Use ❤️ for favorites. Skipping leaves a vehicle unrated.</p>';
     app.querySelectorAll('[data-v]').forEach(el=>el.onclick=()=>choose(Number(el.dataset.v)));
     document.getElementById('prev').onclick=()=>go(state.index-1);
     document.getElementById('next').onclick=()=>{if(state.reviewing){if(state.index<shuffled.length-1)go(state.index+1);else{state.reviewing=false;setMode('done')}return}if(count()===VEHICLES.length){setMode('done');return}const next=nextUnrated(state.index);if(next>=0)go(next);else setMode('done')};
@@ -136,7 +136,7 @@
   function done(){
     const n=count();
     app.innerHTML=header()+'<div class="eyebrow">All done</div><h1>Your picks<br>are ready.</h1><p>You rated '+n+' of '+VEHICLES.length+' vehicles. Send your results to reveal the names to the recipient — nothing was uploaded.</p>'+
-    '<div class="stats"><div class="stat"><strong>'+state.votes.filter(x=>x===2).length+'</strong><span>👍 Yes</span></div><div class="stat"><strong>'+state.votes.filter(x=>x===1).length+'</strong><span>😐 Neutral</span></div><div class="stat"><strong>'+state.votes.filter(x=>x===0).length+'</strong><span>👎 No</span></div></div>'+
+    '<div class="stats"><div class="stat"><strong>'+state.votes.filter(x=>x===2).length+'</strong><span>❤️ Favorites</span></div><div class="stat"><strong>'+state.votes.filter(x=>x===1).length+'</strong><span>👍 Thumbs Up</span></div><div class="stat"><strong>'+state.votes.filter(x=>x===0).length+'</strong><span>👎 Thumbs Down</span></div></div>'+
     (n<VEHICLES.length?'<div class="warning">'+(VEHICLES.length-n)+' models have not been rated yet. You can still send partial results.</div>':'')+
     '<div class="actions"><button class="primary" id="share">Send my picks</button><button class="secondary" id="download">Download results (.txt)</button><button class="secondary" id="copy">Copy results link</button><button class="tiny" id="review">Review / change votes</button><button class="tiny" id="newSession">Start new session</button></div><p class="help" id="copied" hidden></p><p class="foot">Session '+escapeHTML(state.sessionId.slice(0,8))+' · Saved in this browser. No server-side collection is currently configured.</p>';
     document.getElementById('share').onclick=shareResults;
@@ -147,13 +147,13 @@
   }
   function results(){
     const votes=importCode.slice(3).split('').map(c=>c==='_'?null:Number(c));
-    const groups=[['👍','Yes',2],['😐','Neutral',1],['👎','No',0],['—','Not rated',null]];
+    const groups=[['❤️','Favorites',2],['👍','Thumbs Up',1],['👎','Thumbs Down',0],['—','Not rated',null]];
     const rows=groups.map(g=>{
       const items=VEHICLES.filter((v,i)=>votes[i]===g[2]).map(v=>'<li>'+escapeHTML(v[0])+'</li>');
       return '<section class="resGroup"><h3>'+g[0]+' '+g[1]+' ('+items.length+')</h3>'+(items.length?'<ul>'+items.join('')+'</ul>':'<p>None</p>')+'</section>';
     }).join('');
     app.innerHTML=header()+'<div class="eyebrow">SUV Edit · voting results</div><h1>Her shortlist.</h1><p>These are the model names behind the blind photo survey, grouped by the votes received.</p>'+
-      '<div class="stats"><div class="stat"><strong>'+votes.filter(x=>x===2).length+'</strong><span>👍 Yes</span></div><div class="stat"><strong>'+votes.filter(x=>x===1).length+'</strong><span>😐 Neutral</span></div><div class="stat"><strong>'+votes.filter(x=>x===0).length+'</strong><span>👎 No</span></div></div>'+rows+
+      '<div class="stats"><div class="stat"><strong>'+votes.filter(x=>x===2).length+'</strong><span>❤️ Favorites</span></div><div class="stat"><strong>'+votes.filter(x=>x===1).length+'</strong><span>👍 Thumbs Up</span></div><div class="stat"><strong>'+votes.filter(x=>x===0).length+'</strong><span>👎 Thumbs Down</span></div></div>'+rows+
       '<div class="actions"><button class="secondary" id="copyResults">Copy full results</button><button class="primary" id="ownSurvey">Take the survey myself</button></div><p class="foot">Styling votes only — availability, drive configuration, and lease economics still need to be checked.</p>';
     document.getElementById('copyResults').onclick=()=>copyText(groups.map(g=>g[0]+' '+g[1]+':\\n'+VEHICLES.filter((v,i)=>votes[i]===g[2]).map(v=>'• '+v[0]).join('\\n')).join('\\n\\n'));
     document.getElementById('ownSurvey').onclick=()=>{history.replaceState(null,'',location.pathname);setMode(state.started?'vote':'intro')};
