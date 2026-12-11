@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/cache-images.yml'
       - 'scripts/cache_images.py'
+      - 'image_sources.json'
 permissions:
   contents: write
 jobs:
