@@ -5,46 +5,46 @@ Vehicles marked FAILED remain linked to their external sources and may not displ
 
 | Vehicle | Status | Detail |
 |---|---|---|
-| Mazda CX-5 | OK | 1350x1013, 42 KB |
-| Mazda CX-50 | OK | 1280x960, 46 KB |
-| Toyota RAV4 | OK | 1350x891, 50 KB |
-| Subaru Forester | FAILED | HTTP Error 404: Not Found |
-| Subaru Crosstrek | OK | 1350x1013, 70 KB |
-| Honda CR-V | OK | 1350x1013, 62 KB |
-| Hyundai Tucson | OK | 1350x1013, 84 KB |
-| Kia Sportage | OK | 1350x1013, 77 KB |
-| Nissan Murano | OK | 1024x768, 54 KB |
-| Toyota Corolla Cross | OK | 1350x899, 46 KB |
-| Jeep Compass | OK | 1350x844, 54 KB |
-| Jeep Cherokee | OK | 700x446, 17 KB |
-| Volkswagen Tiguan | OK | 1350x1013, 77 KB |
-| Volkswagen Taos | OK | 1350x1013, 82 KB |
-| Chevrolet Equinox | OK | 1280x960, 62 KB |
-| Chevrolet Trailblazer | OK | 1350x900, 47 KB |
-| GMC Terrain | OK | 800x600, 39 KB |
-| Buick Envision | OK | 640x480, 23 KB |
-| Buick Encore GX | OK | 1350x891, 63 KB |
-| Nissan Rogue | OK | 1350x1013, 79 KB |
-| Ford Bronco Sport | OK | 1350x1013, 110 KB |
-| Mitsubishi Outlander | OK | 1350x1013, 81 KB |
-| Kia Seltos | OK | 1350x894, 51 KB |
-| Hyundai Kona | OK | 1350x1013, 76 KB |
-| Honda HR-V | OK | 1200x900, 39 KB |
-| Audi Q3 | OK | 1024x614, 44 KB |
-| Audi Q5 | OK | 1280x960, 72 KB |
-| BMW X1 | OK | 1350x891, 73 KB |
-| Mercedes-Benz GLA | OK | 1350x1013, 85 KB |
-| Mercedes-Benz GLB | OK | 1350x1013, 91 KB |
-| Volvo XC40 | FAILED | HTTP Error 404: Not Found |
-| Lexus UX 300h | OK | 1350x1013, 96 KB |
-| Lexus NX | OK | 1350x1013, 91 KB |
-| Acura ADX | OK | 1350x1013, 57 KB |
-| Acura RDX | OK | 1280x960, 56 KB |
-| Cadillac XT4 (2025) | OK | 1350x891, 76 KB |
-| Alfa Romeo Tonale | OK | 1350x891, 72 KB |
-| Ford Bronco 2-Door | OK | 640x480, 23 KB |
-| Toyota 4Runner TRD Off-Road | OK | 640x480, 27 KB |
-| Toyota 4Runner TRD Pro | OK | 1350x891, 61 KB |
-| Jeep Wrangler 2-Door | OK | 1350x1013, 92 KB |
+| Mazda CX-5 | OK | Already local |
+| Mazda CX-50 | OK | Already local |
+| Toyota RAV4 | OK | Already local |
+| Subaru Forester | OK | 1280x960, 63 KB |
+| Subaru Crosstrek | OK | Already local |
+| Honda CR-V | OK | Already local |
+| Hyundai Tucson | OK | Already local |
+| Kia Sportage | OK | Already local |
+| Nissan Murano | OK | Already local |
+| Toyota Corolla Cross | OK | Already local |
+| Jeep Compass | OK | Already local |
+| Jeep Cherokee | OK | Already local |
+| Volkswagen Tiguan | OK | Already local |
+| Volkswagen Taos | OK | Already local |
+| Chevrolet Equinox | OK | Already local |
+| Chevrolet Trailblazer | OK | Already local |
+| GMC Terrain | OK | Already local |
+| Buick Envision | OK | Already local |
+| Buick Encore GX | OK | Already local |
+| Nissan Rogue | OK | Already local |
+| Ford Bronco Sport | OK | Already local |
+| Mitsubishi Outlander | OK | Already local |
+| Kia Seltos | OK | Already local |
+| Hyundai Kona | OK | Already local |
+| Honda HR-V | OK | Already local |
+| Audi Q3 | OK | Already local |
+| Audi Q5 | OK | Already local |
+| BMW X1 | OK | Already local |
+| Mercedes-Benz GLA | OK | Already local |
+| Mercedes-Benz GLB | OK | Already local |
+| Volvo XC40 | OK | 640x480, 20 KB |
+| Lexus UX 300h | OK | Already local |
+| Lexus NX | OK | Already local |
+| Acura ADX | OK | Already local |
+| Acura RDX | OK | Already local |
+| Cadillac XT4 (2025) | OK | Already local |
+| Alfa Romeo Tonale | OK | Already local |
+| Ford Bronco 2-Door | OK | Already local |
+| Toyota 4Runner TRD Off-Road | OK | Already local |
+| Toyota 4Runner TRD Pro | OK | Already local |
+| Jeep Wrangler 2-Door | OK | Already local |
 
-Local files available: **39 / 41**
+Local files available: **41 / 41**
