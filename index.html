@@ -40,7 +40,25 @@
   const shuffled = VEHICLES.map((_,i)=>i).sort((a,b)=>rank(a)-rank(b));
   function rank(n){let x=(n+1)*2654435761+71237; x=Math.imul(x^(x>>>16),2246822507);x=Math.imul(x^(x>>>13),3266489909);return (x^(x>>>16))>>>0}
   const STORAGE='riversuv-survey-v1';
-  function load(){try{const v=JSON.parse(localStorage.getItem(STORAGE));if(v&&Array.isArray(v.votes)&&v.votes.length===VEHICLES.length)return v}catch(e){}return {votes:Array(VEHICLES.length).fill(null),index:0,started:false}}
+  function newSessionId(){if(crypto&&crypto.randomUUID)return crypto.randomUUID();const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}
+  function newState(){return {votes:Array(VEHICLES.length).fill(null),index:0,started:false,sessionId:newSessionId(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}}
+  function enhanceState(v){v.sessionId=v.sessionId||newSessionId();v.createdAt=v.createdAt||new Date().toISOString();v.updatedAt=v.updatedAt||new Date().toISOString();return v}
+  function nextUnrated(from){for(let step=1;step<=shuffled.length;step++){const pos=(from+step)%shuffled.length;if(state.votes[shuffled[pos]]===null)return pos}return -1}
+  function resultText(){
+    const lines=['RIVERSUV — SUV STYLING SURVEY','Session ID: '+state.sessionId,'Created: '+state.createdAt,'Updated: '+state.updatedAt,'Rated: '+count()+' / '+VEHICLES.length];
+    for(const [label,val] of [['YES',2],['NEUTRAL',1],['NO',0],['NOT RATED',null]]){
+      const names=VEHICLES.filter((car,i)=>state.votes[i]===val).map(car=>'  - '+car[0]);lines.push('',label+' ('+names.length+')',...names)
+    }
+    lines.push('','Results link:',resultLink(state.votes));
+    return lines.join('\n')+'\n';
+  }
+  function downloadResults(){
+    const blob=new Blob([resultText()],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download='RiverSUV-'+state.createdAt.slice(0,10)+'-'+state.sessionId.slice(0,8)+'.txt';
+    document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  function load(){try{const v=JSON.parse(localStorage.getItem(STORAGE));if(v&&Array.isArray(v.votes)&&v.votes.length===VEHICLES.length)return enhanceState(v)}catch(e){}return newState()}
   let state=load();
   const app=document.getElementById('app');
   const params=new URLSearchParams(location.search);
@@ -48,25 +66,25 @@
   const validResult=typeof importCode==='string'&&new RegExp('^v1\\.[012_]{'+VEHICLES.length+'}$').test(importCode);
   let mode=validResult?'results':(!state.started?'intro':'vote');
   let photoLoaded=true;
-  function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(e){}}
+  function persist(){state.updatedAt=new Date().toISOString();try{localStorage.setItem(STORAGE,JSON.stringify(state))}catch(e){}}
   function count(){return state.votes.filter(x=>x!==null).length}
   function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
   function header(){return '<header><div class="brand">THE SUV EDIT</div><div class="tag">A styling-only survey</div></header>'}
   function setMode(next){mode=next;render();window.scrollTo(0,0)}
   function start(){state.started=true;persist();setMode('vote')}
   function go(n){state.index=Math.min(shuffled.length-1,Math.max(0,n));persist();render();window.scrollTo({top:0,behavior:'instant'})}
-  function choose(v){state.votes[shuffled[state.index]]=v;persist();if(count()===VEHICLES.length){setMode('done')}else if(state.index<shuffled.length-1){go(state.index+1)}else{const first=shuffled.findIndex(id=>state.votes[id]===null); if(first>=0)go(first);else setMode('done')}}
+  function choose(v){state.votes[shuffled[state.index]]=v;persist();if(count()===VEHICLES.length){setMode('done');return}const next=nextUnrated(state.index);if(next>=0)go(next);else setMode('done')}
   function intro(){
-    app.innerHTML=header()+'<section class="hero"><div class="eyebrow">For your next ride</div><h1>Which ones catch your eye?</h1><p>Browse a collection of SUVs in white. No model names, no prices, no specs. Just decide which ones you like the look of.</p><p class="mini">41 vehicles · about 5 minutes · tap 👍, 😐 or 👎</p><button class="primary" id="begin">Let’s look</button></section><p class="foot">Your answers save automatically on this device. Nothing is submitted until you choose to share your results.</p>';
+    app.innerHTML=header()+'<section class="hero"><div class="eyebrow">For your next ride</div><h1>Which ones catch your eye?</h1><p>Browse a collection of SUVs in white. No model names, no prices, no specs. Just decide which ones you like the look of.</p><p class="mini">41 vehicles · about 5 minutes · tap 👍, 😐 or 👎</p><button class="primary" id="begin">Let’s look</button></section><p class="foot">Your answers save automatically on this device. A session-specific text-file backup is available any time.</p>';
     document.getElementById('begin').onclick=start;
   }
   function vote(){
     const id=shuffled[state.index],v=VEHICLES[id],done=count();
     const selected=state.votes[id];
     app.innerHTML=header()+
-      '<div class="progressRow"><span>VEHICLE '+(state.index+1)+' / '+VEHICLES.length+'</span><span>'+done+' rated</span></div>'+
+      '<div class="progressRow"><span>VEHICLE '+(state.index+1)+' / '+VEHICLES.length+'</span><span>'+done+' rated <button class="tiny" id="showProgress">View results</button></span></div>'+
       '<div class="progressbar"><div class="fill" style="width:'+(done/VEHICLES.length*100)+'%"></div></div>'+
-      '<div class="photo"><div class="photo-label">STYLING ONLY</div><img id="carPic" src="'+escapeHTML(v[1])+'" alt="White SUV shown at an exterior angle" referrerpolicy="no-referrer" loading="eager"><div id="photoError" class="placeholder" hidden>Photo unavailable.<br><button id="retry" class="secondary" style="margin-top:12px">Try again</button></div></div>'+
+      '<div class="photo"><div class="photo-label">STYLING ONLY</div><img id="carPic" src="'+escapeHTML(v[1])+'" alt="White SUV shown at an exterior angle" referrerpolicy="no-referrer" loading="eager"><div id="photoError" class="placeholder" hidden>Photo unavailable. Skip this model or retry.<br><button id="retry" class="secondary" style="margin-top:12px">Try again</button></div></div>'+
       '<div class="prompt"><strong>Would you want to drive this?</strong><span>First impression only — there are no wrong answers.</span></div>'+
       '<div class="votes">'+
       ['No','Neutral','Yes'].map((t,i)=>'<button class="vote '+(selected===i?'active':'')+'" data-v="'+i+'" aria-label="'+t+'" aria-pressed="'+(selected===i)+'"><span class="emoji">'+['👎','😐','👍'][i]+'</span><span class="txt">'+t+'</span></button>').join('')+
@@ -74,13 +92,23 @@
       '<p class="help">Tap a choice to continue automatically. You can go back to change any answer. Skipping is not the same as voting Neutral.</p>';
     app.querySelectorAll('[data-v]').forEach(el=>el.onclick=()=>choose(Number(el.dataset.v)));
     document.getElementById('prev').onclick=()=>go(state.index-1);
-    document.getElementById('next').onclick=()=>{if(count()===VEHICLES.length)setMode('done');else if(state.index<shuffled.length-1)go(state.index+1);else{const first=shuffled.findIndex(id=>state.votes[id]===null);if(first>=0)go(first);else setMode('done')}};
+    document.getElementById('next').onclick=()=>{if(count()===VEHICLES.length){setMode('done');return}const next=nextUnrated(state.index);if(next>=0)go(next);else setMode('done')};
+    document.getElementById('showProgress').onclick=()=>setMode('done');
     const img=document.getElementById('carPic'),err=document.getElementById('photoError');
-    img.onerror=()=>{img.hidden=true;err.hidden=false;app.querySelectorAll('[data-v]').forEach(b=>b.disabled=true);document.getElementById('retry').onclick=()=>{err.hidden=true;img.hidden=false;img.src=v[1]+'&retry='+Date.now()}};
+    img.onerror=()=>{
+      if(!img.dataset.fallback){
+        img.dataset.fallback='1';
+        img.src='https://images.weserv.nl/?url='+encodeURIComponent(v[1]);
+        return;
+      }
+      img.hidden=true;err.hidden=false;
+      app.querySelectorAll('[data-v]').forEach(b=>b.disabled=true);
+      document.getElementById('retry').onclick=()=>{err.hidden=true;img.hidden=false;delete img.dataset.fallback;img.src=v[1]};
+    };
     img.onload=()=>{img.hidden=false;err.hidden=true;app.querySelectorAll('[data-v]').forEach(b=>b.disabled=false)};
   }
   function resultLink(votes){const code='v1.'+votes.map(v=>v===null?'_':v).join('');return location.origin+location.pathname+'?results='+code}
-  function shareText(){return 'My SUV styling picks are ready! Open this link to see the models and votes:\\n'+resultLink(state.votes)}
+  function shareText(){return 'My SUV styling picks are ready! Open this link to see the models and votes:\n'+resultLink(state.votes)}
   async function shareResults(){
     const text=shareText();
     try{if(navigator.share){await navigator.share({title:'My SUV picks',text});return}}catch(e){if(e.name==='AbortError')return}
@@ -95,10 +123,12 @@
     app.innerHTML=header()+'<div class="eyebrow">All done</div><h1>Your picks<br>are ready.</h1><p>You rated '+n+' of '+VEHICLES.length+' vehicles. Send your results to reveal the names to the recipient — nothing was uploaded.</p>'+
     '<div class="stats"><div class="stat"><strong>'+state.votes.filter(x=>x===2).length+'</strong><span>👍 Yes</span></div><div class="stat"><strong>'+state.votes.filter(x=>x===1).length+'</strong><span>😐 Neutral</span></div><div class="stat"><strong>'+state.votes.filter(x=>x===0).length+'</strong><span>👎 No</span></div></div>'+
     (n<VEHICLES.length?'<div class="warning">'+(VEHICLES.length-n)+' models have not been rated yet. You can still send partial results.</div>':'')+
-    '<div class="actions"><button class="primary" id="share">Send my picks</button><button class="secondary" id="copy">Copy results link</button><button class="tiny" id="review">Review / change votes</button></div><p class="help" id="copied" hidden></p><p class="foot">No account, tracking, or server-side storage. Results exist only on this device or in the link you choose to share.</p>';
+    '<div class="actions"><button class="primary" id="share">Send my picks</button><button class="secondary" id="download">Download results (.txt)</button><button class="secondary" id="copy">Copy results link</button><button class="tiny" id="review">Review / change votes</button><button class="tiny" id="newSession">Start new session</button></div><p class="help" id="copied" hidden></p><p class="foot">Session '+escapeHTML(state.sessionId.slice(0,8))+' · Saved in this browser. No server-side collection is currently configured.</p>';
     document.getElementById('share').onclick=shareResults;
     document.getElementById('copy').onclick=()=>copyText(resultLink(state.votes));
-    document.getElementById('review').onclick=()=>setMode('vote');
+    document.getElementById('download').onclick=downloadResults;
+    document.getElementById('newSession').onclick=()=>{if(confirm('Start a new survey? Save or share your current votes first. Starting over replaces the votes on this device.')){state=newState();persist();setMode('intro')}};
+    document.getElementById('review').onclick=()=>{state.index=0;persist();setMode('vote')};
   }
   function results(){
     const votes=importCode.slice(3).split('').map(c=>c==='_'?null:Number(c));
